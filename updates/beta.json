@@ -1,0 +1,32 @@
+{
+  "version": "1.1.0",
+  "channel": "beta",
+  "changelog": [
+    "Beta channel preview build",
+    "Downtown neon signage and Vice District police station landmark",
+    "Traffic AI now slows for pedestrians at crossings",
+    "Lumen reflections + virtual shadow maps enabled by default"
+  ],
+  "platforms": {
+    "windows-x86_64": {
+      "url": "https://github.com/sahajiscoding/coolgameinrust/releases/download/v1.1.0/NeonVelocity-windows-x86_64.zip",
+      "sha256": "replace-with-real-sha256-of-windows-beta-zip",
+      "size": 0
+    },
+    "macos-aarch64": {
+      "url": "https://github.com/sahajiscoding/coolgameinrust/releases/download/v1.1.0/NeonVelocity-macos-aarch64.zip",
+      "sha256": "replace-with-real-sha256-of-macos-arm-beta-zip",
+      "size": 0
+    },
+    "macos-x86_64": {
+      "url": "https://github.com/sahajiscoding/coolgameinrust/releases/download/v1.1.0/NeonVelocity-macos-x86_64.zip",
+      "sha256": "replace-with-real-sha256-of-macos-intel-beta-zip",
+      "size": 0
+    },
+    "linux-x86_64": {
+      "url": "https://github.com/sahajiscoding/coolgameinrust/releases/download/v1.1.0/NeonVelocity-linux-x86_64.zip",
+      "sha256": "replace-with-real-sha256-of-linux-beta-zip",
+      "size": 0
+    }
+  }
+}

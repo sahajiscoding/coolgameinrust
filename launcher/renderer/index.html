@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;"/>
+  <title>Neon Velocity — Launcher</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-mark">N</div>
+        <div class="brand-text">
+          <div class="brand-title">Neon Velocity</div>
+          <div class="brand-sub">Game launcher</div>
+        </div>
+      </div>
+      <div class="version-line">Launcher <span id="launcherVersion">v1.0.0</span></div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-page="play">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+          Play
+        </button>
+        <button class="nav-btn" data-page="updates">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0l-3.5-3.5M12 14l3.5-3.5"/><path d="M4 15v3.5A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5V15"/></svg></span>
+          Updates
+          <span class="nav-badge" id="updateBadge" hidden></span>
+        </button>
+        <button class="nav-btn" data-page="settings">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
+          Settings
+        </button>
+        <button class="nav-btn" data-page="help">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.4 2.4 0 114 .9c-.8.5-1.6.9-1.6 2"/><path d="M12 16.8h.01"/></svg></span>
+          Help &amp; About
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="side-card">
+        <div class="side-card-label">Game</div>
+        <div class="side-row"><span>Installed</span><strong id="sideInstalledVersion">—</strong></div>
+        <div class="side-row"><span>Latest</span><strong id="sideLatestVersion">—</strong></div>
+        <div class="side-row"><span>Platform</span><strong id="sidePlatform">—</strong></div>
+        <div class="side-path" id="sideInstallPath" title="">Not installed yet</div>
+      </div>
+
+      <div class="side-foot">
+        <span class="dot" id="statusDot"></span>
+        <span id="sideStatus">Ready</span>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+      <div id="launcherUpdateBanner" class="banner" hidden>
+        <span id="launcherUpdateText">A newer launcher is available.</span>
+        <button class="btn btn-small btn-primary" id="launcherUpdateDownloadBtn">Download launcher update</button>
+        <button class="btn btn-small btn-play" id="launcherRestartBtn" hidden>Restart to install</button>
+      </div>
+
+      <!-- ============ PLAY PAGE ============ -->
+      <section class="page" id="page-play">
+        <div class="hero">
+          <img class="hero-img" src="keyart.jpg" alt="" />
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <div class="hero-kicker">Open-world action · Vice District</div>
+            <h1 class="hero-title">Neon Velocity</h1>
+            <p class="hero-sub">Explore the neon city, take on delivery jobs and street races, and stay ahead of the police.</p>
+          </div>
+          <div class="hero-pill" id="heroVersionPill">v1.0.0</div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-play btn-big" id="playBtn">Play</button>
+          <button class="btn btn-primary btn-big" id="updateBtn" hidden>Update</button>
+          <button class="btn btn-ghost btn-big" id="checkBtn">Check for updates</button>
+          <div class="action-status">
+            <span class="spinner" id="spinner" hidden></span>
+            <span id="statusText">Ready</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap" hidden>
+          <div class="progress-head">
+            <span class="progress-label">Working...</span>
+            <span class="progress-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+        </div>
+
+        <div class="cards-row">
+          <div class="card">
+            <div class="card-label">Installed version</div>
+            <div class="card-value" id="cardInstalled">—</div>
+            <div class="card-sub" id="cardInstalledSub">Game not installed</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Latest version</div>
+            <div class="card-value" id="cardLatest">—</div>
+            <div class="card-sub" id="cardLatestSub">Press “Check for updates”</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Location</div>
+            <div class="card-value card-value-path" id="cardPath">—</div>
+            <button class="link-btn" id="openFolderBtn">Open install folder</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">What’s new</div>
+          <ul class="changelog-list" id="playChangelog">
+            <li class="muted">Check for updates to see the latest changelog.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Controls</div>
+          <div class="controls-grid">
+            <div><kbd>W A S D</kbd> Drive / move</div>
+            <div><kbd>E</kbd> Enter / exit vehicle</div>
+            <div><kbd>Mouse</kbd> Look &amp; aim</div>
+            <div><kbd>Click</kbd> Fire pistol</div>
+            <div><kbd>Shift</kbd> Sprint</div>
+            <div><kbd>Space</kbd> Jump / handbrake</div>
+            <div><kbd>H</kbd> Horn</div>
+            <div><kbd>Esc</kbd> Pause</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ UPDATES PAGE ============ -->
+      <section class="page" id="page-updates" hidden>
+        <h2 class="page-title">Updates</h2>
+        <p class="page-intro">The launcher checks the project’s GitHub release manifest, downloads the build for your platform, verifies its SHA-256 checksum, and swaps it in safely — your current install is backed up during the swap.</p>
+
+        <div class="cards-row">
+          <div class="card">
+            <div class="card-label">You have</div>
+            <div class="card-value" id="updCurrent">—</div>
+            <div class="card-sub">installed game version</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Latest</div>
+            <div class="card-value" id="updLatest">—</div>
+            <div class="card-sub" id="updLatestSub">not checked yet</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Channel</div>
+            <div class="segmented" id="channelSegmented">
+              <button data-channel="stable" class="active">Stable</button>
+              <button data-channel="beta">Beta</button>
+            </div>
+            <div class="card-sub">Beta reads updates/beta.json</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-ghost btn-big" id="checkBtn2">Check now</button>
+          <button class="btn btn-primary btn-big" id="downloadBtn" hidden>Download update</button>
+          <div class="action-status"><span id="updStatusText">Not checked yet this session.</span></div>
+        </div>
+
+        <div class="progress-wrap" hidden>
+          <div class="progress-head">
+            <span class="progress-label">Working...</span>
+            <span class="progress-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Changelog</div>
+          <ul class="changelog-list" id="updChangelog">
+            <li class="muted">No changelog loaded yet — hit “Check now”.</li>
+          </ul>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-label">Automatic updates</div>
+            <label class="toggle-row"><input type="checkbox" id="autoCheckToggle" checked /> Check for updates on startup</label>
+            <label class="toggle-row"><input type="checkbox" id="autoDownloadToggle" /> Auto-download updates when found</label>
+            <label class="toggle-row"><input type="checkbox" id="closeOnLaunchToggle" /> Close launcher when the game starts</label>
+            <p class="muted small">Settings save automatically.</p>
+          </div>
+          <div class="card">
+            <div class="card-label">Technical details</div>
+            <dl class="tech-list">
+              <div><dt>Manifest</dt><dd id="techManifest" class="mono">—</dd></div>
+              <div><dt>Platform</dt><dd id="techPlatform" class="mono">—</dd></div>
+              <div><dt>Executable</dt><dd id="techExe" class="mono">—</dd></div>
+              <div><dt>Checksum</dt><dd id="techChecksum" class="mono">—</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Activity log</div>
+          <ul class="log-list" id="logList"></ul>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS PAGE ============ -->
+      <section class="page" id="page-settings" hidden>
+        <h2 class="page-title">Settings</h2>
+
+        <div class="card">
+          <div class="card-label">Install folder</div>
+          <div class="field-row">
+            <input type="text" id="installDirInput" class="text-input mono" placeholder="Default (next to the launcher)" />
+            <button class="btn btn-ghost" id="browseBtn">Browse…</button>
+            <button class="btn btn-ghost" id="openFolderBtn2">Open folder</button>
+          </div>
+          <p class="muted small">Leave empty to install next to the launcher executable. The game package is extracted here.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Update source (advanced)</div>
+          <div class="field-row">
+            <input type="text" id="manifestUrlInput" class="text-input mono" placeholder="Leave empty for the default GitHub manifest" />
+            <button class="btn btn-ghost" id="resetManifestBtn">Reset</button>
+          </div>
+          <p class="muted small">Point this at your own latest.json (same format as updates/latest.json in the repo) to self-host updates. Checksum verification uses the manifest’s sha256 field.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-label">General</div>
+          <label class="toggle-row"><input type="checkbox" id="autoCheckToggle2" /> Check for updates on startup</label>
+          <label class="toggle-row"><input type="checkbox" id="autoDownloadToggle2" /> Auto-download updates when found</label>
+          <label class="toggle-row"><input type="checkbox" id="closeOnLaunchToggle2" /> Close launcher when the game starts</label>
+        </div>
+
+        <div class="card danger">
+          <div class="card-label">Reset</div>
+          <button class="btn btn-danger" id="resetSettingsBtn">Reset all launcher settings</button>
+          <p class="muted small">Restores defaults. Your game installation is not touched.</p>
+        </div>
+      </section>
+
+      <!-- ============ HELP PAGE ============ -->
+      <section class="page" id="page-help" hidden>
+        <h2 class="page-title">Help &amp; About</h2>
+        <div class="card">
+          <div class="card-label">About the game</div>
+          <p><strong>Neon Velocity</strong> is a GTA-style open-city driving game built in <strong>Unreal Engine 5 (C++)</strong>: a procedurally generated neon city with traffic that follows the road grid, pedestrians, a wanted-level police system, package-delivery missions, and a full day/night cycle with Lumen lighting.</p>
+          <p class="muted">The city (roads, towers with lit windows, plazas, parks, lamps, traffic lights) is generated in C++ at runtime from a fixed seed — the shipped map only contains the director actor, lighting rig and player start.</p>
+        </div>
+        <div class="card">
+          <div class="card-label">How to play</div>
+          <div class="controls-grid">
+            <div><kbd>W A S D</kbd> Drive / move</div>
+            <div><kbd>E</kbd> Enter / exit vehicle</div>
+            <div><kbd>Mouse</kbd> Look &amp; aim</div>
+            <div><kbd>Click</kbd> Fire (on foot)</div>
+            <div><kbd>Shift</kbd> Sprint</div>
+            <div><kbd>Space</kbd> Jump / handbrake drift</div>
+            <div><kbd>H</kbd> Horn</div>
+            <div><kbd>R</kbd> Reload</div>
+            <div><kbd>Esc / P</kbd> Pause</div>
+          </div>
+          <p class="muted">Follow the yellow beacon. Crime (carjacking, hit &amp; runs, shots fired) raises your wanted stars — outrun or lose the heat, and don’t get pinned next to a cruiser or you’ll be busted.</p>
+        </div>
+        <div class="card">
+          <div class="card-label">How auto-update works</div>
+          <ol class="steps">
+            <li>The launcher fetches <span class="mono">updates/latest.json</span> from GitHub (with a GitHub Releases API fallback).</li>
+            <li>It picks the download for your platform and streams it with a live progress bar.</li>
+            <li>The SHA-256 checksum from the manifest is verified, the zip is extracted to a staging folder, and the old install is swapped out atomically (with rollback on failure).</li>
+          </ol>
+        </div>
+        <div class="card">
+          <div class="card-label">From the source repo</div>
+          <p class="muted">Developers: open <span class="mono">NeonVelocity.uproject</span> in UE 5.4+, run <span class="mono">Scripts/GenerateProject.bat</span> once to import textures/materials and build the map, then press Play. Package with Platform &gt; Windows/Linux/Mac and zip the output for release.</p>
+          <div class="field-row">
+            <button class="btn btn-ghost" data-exturl="https://github.com/sahajiscoding/coolgameinrust">GitHub repository</button>
+            <button class="btn btn-ghost" data-exturl="https://github.com/sahajiscoding/coolgameinrust/releases">Releases</button>
+            <button class="btn btn-ghost" data-exturl="https://github.com/sahajiscoding/coolgameinrust/issues">Report an issue</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="statusbar">
+        <span><span class="dot" id="footerDot"></span><span id="footerStatus">Ready</span></span>
+        <span class="muted">Unreal Engine 5.4 game · Electron launcher · <span id="modeLabel">desktop</span> mode</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>

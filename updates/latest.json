@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "channel": "stable",
+  "changelog": [
+    "Launch release: open-world neon city with driving, on-foot action and police chases",
+    "13 delivery / race missions across Vice District",
+    "Full day/night cycle with Lumen global illumination and volumetric fog",
+    "New Electron launcher with one-click auto-updates"
+  ],
+  "platforms": {
+    "windows-x86_64": {
+      "url": "https://github.com/sahajiscoding/coolgameinrust/releases/download/v1.0.0/NeonVelocity-windows-x86_64.zip",
+      "sha256": "replace-with-real-sha256-of-windows-zip",
+      "size": 0
+    },
+    "macos-aarch64": {
+      "url": "https://github.com/sahajiscoding/coolgameinrust/releases/download/v1.0.0/NeonVelocity-macos-aarch64.zip",
+      "sha256": "replace-with-real-sha256-of-macos-arm-zip",
+      "size": 0
+    },
+    "macos-x86_64": {
+      "url": "https://github.com/sahajiscoding/coolgameinrust/releases/download/v1.0.0/NeonVelocity-macos-x86_64.zip",
+      "sha256": "replace-with-real-sha256-of-macos-intel-zip",
+      "size": 0
+    },
+    "linux-x86_64": {
+      "url": "https://github.com/sahajiscoding/coolgameinrust/releases/download/v1.0.0/NeonVelocity-linux-x86_64.zip",
+      "sha256": "replace-with-real-sha256-of-linux-zip",
+      "size": 0
+    }
+  }
+}
