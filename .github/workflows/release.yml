@@ -1,0 +1,159 @@
+name: Release
+
+# Push a tag like v1.0.0 (or run manually) to build the Electron launcher for
+# Windows/macOS/Linux and publish a GitHub Release. The launcher's game-update
+# channel reads updates/latest.json from this repo (raw URL) and falls back to
+# the latest Release's assets + generated latest.json.
+#
+# The UE game build itself needs a machine with Unreal Engine 5.4 installed.
+# To enable it in CI: add a self-hosted runner label `ue54` with UE_ROOT set
+# in its environment (or install to the default path), then set the repo
+# variable HAVE_UE_RUNNER=true. Until then, build the game zip locally with
+# Scripts/BuildGame.ps1 / Scripts/BuildGame.sh and attach it to the Release —
+# the publish job still generates a correct latest.json from whatever zips
+# are present.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to release, e.g. v1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-launcher:
+    name: Launcher (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x86_64
+          - os: macos-latest
+            platform: macos-aarch64
+          - os: ubuntu-latest
+            platform: linux-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install launcher deps
+        working-directory: launcher
+        run: npm ci || npm install
+      - name: Build launcher
+        working-directory: launcher
+        run: npx electron-builder --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-${{ matrix.platform }}
+          path: launcher/dist/*
+          if-no-files-found: error
+
+  build-game:
+    name: Game (${{ matrix.platform }})
+    if: vars.HAVE_UE_RUNNER == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: [self-hosted, ue54]
+            platform: windows-x86_64
+            script: Scripts/BuildGame.ps1
+          - os: [self-hosted, ue54]
+            platform: linux-x86_64
+            script: Scripts/BuildGame.sh
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build + zip game
+        shell: ${{ matrix.platform == 'windows-x86_64' && 'pwsh' || 'bash' }}
+        run: ${{ matrix.script == 'Scripts/BuildGame.ps1' && format('powershell -ExecutionPolicy Bypass -File {0}', matrix.script) || format('bash {0}', matrix.script) }}
+        env:
+          PLATFORM_TAG: ${{ matrix.platform }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-${{ matrix.platform }}
+          path: dist-game/NeonVelocity-${{ matrix.platform }}.zip
+          if-no-files-found: error
+
+  build-native-launcher:
+    name: Native single-file exe launcher
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Zig
+        run: pip install ziglang
+      - name: Build NeonVelocityLauncher.exe
+        run: bash Scripts/BuildLauncherExe.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-launcher
+          path: launcher/dist/NeonVelocityLauncher.exe
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: [build-launcher, build-game, build-native-launcher]
+    if: ${{ !cancelled() && (needs.build-game.result == 'success' || needs.build-game.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Generate latest.json from built game zips
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, glob
+          tag = os.environ.get("RELEASE_TAG", "")
+          version = tag.lstrip("v")
+          with open("updates/latest.json") as f:
+              manifest = json.load(f)
+          manifest["version"] = version
+          for key, entry in manifest["platforms"].items():
+              url = entry["url"]
+              entry["url"] = url.rsplit("/", 2)[0] + f"/{tag}/" + url.rsplit("/", 1)[1]
+              zips = glob.glob(f"artifacts/game-{key}/NeonVelocity-{key}.zip")
+              if zips:
+                  data = open(zips[0], "rb").read()
+                  entry["sha256"] = hashlib.sha256(data).hexdigest()
+                  entry["size"] = len(data)
+          with open("latest.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+          print(json.dumps(manifest, indent=2))
+          PY
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: Neon Velocity ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            artifacts/launcher-*/**/*
+            artifacts/game-*/**/*.zip
+            artifacts/native-launcher/NeonVelocityLauncher.exe
+            latest.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit updated manifest back to repo
+        continue-on-error: true
+        run: |
+          cp latest.json updates/latest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add updates/latest.json
+          git diff --cached --quiet || git commit -m "Update latest.json for ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }} [skip ci]"
+          git push origin HEAD:main

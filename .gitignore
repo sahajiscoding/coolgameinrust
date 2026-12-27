@@ -1,0 +1,19 @@
+# Unreal Engine generated files
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+*.sln
+*.vcxproj*
+*.xcworkspace/
+xcuserdata/
+.vs/
+.idea/
+*.swo
+*.swp
+.DS_Store
+launcher/node_modules/
+launcher/dist/
+launcher/*.log
+neon_velocity_save.txt
+downloads/*.exe

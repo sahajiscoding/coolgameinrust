@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+
+jobs:
+  launcher-tests:
+    name: Launcher unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check all JS
+        working-directory: launcher
+        run: |
+          node --check electron/main.js
+          node --check electron/preload.js
+          node --check electron/updater.js
+          node --check renderer/renderer.js
+      - name: Run updater tests
+        working-directory: launcher
+        run: node --test test/updater.test.js
+      - name: Validate update manifests
+        run: |
+          python3 -m json.tool updates/latest.json > /dev/null
+          python3 -m json.tool updates/beta.json > /dev/null
+          python3 -m json.tool NeonVelocity.uproject > /dev/null
+          python3 -m json.tool launcher/package.json > /dev/null
